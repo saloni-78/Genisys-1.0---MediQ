@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediQ – AI Healthcare System</title>
+  <meta name="description" content="AI-Powered Healthcare Automation & Smart Patient Management">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo"><i class="fas fa-heartbeat"></i><span>Medi<strong>Q</strong></span></div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link active" data-view="dashboard" id="nav-dashboard"><i class="fas fa-th-large"></i><span>Dashboard</span></a></li>
+      <li><a href="#" class="nav-link" data-view="patients" id="nav-patients"><i class="fas fa-users"></i><span>Patients</span></a></li>
+      <li><a href="#" class="nav-link" data-view="registration" id="nav-registration"><i class="fas fa-user-plus"></i><span>Registration</span></a></li>
+      <li><a href="#" class="nav-link" data-view="diagnosis" id="nav-diagnosis"><i class="fas fa-brain"></i><span>AI Diagnosis</span></a></li>
+      <li><a href="#" class="nav-link" data-view="appointments" id="nav-appointments"><i class="fas fa-calendar-check"></i><span>Appointments</span></a></li>
+      <li><a href="#" class="nav-link" data-view="queue" id="nav-queue"><i class="fas fa-list-ol"></i><span>Queue</span></a></li>
+      <li><a href="#" class="nav-link" data-view="monitoring" id="nav-monitoring"><i class="fas fa-wave-square"></i><span>Monitoring</span></a></li>
+      <li><a href="#" class="nav-link" data-view="emergency" id="nav-emergency"><i class="fas fa-ambulance"></i><span>Emergency</span></a></li>
+      <li><a href="#" class="nav-link" data-view="beds" id="nav-beds"><i class="fas fa-bed"></i><span>Bed Manager</span></a></li>
+      <li><a href="#" class="nav-link" data-view="doctors" id="nav-doctors"><i class="fas fa-user-md"></i><span>Doctors</span></a></li>
+      <li><a href="#" class="nav-link" data-view="records" id="nav-records"><i class="fas fa-file-medical"></i><span>Records</span></a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-info"><div class="user-avatar"><i class="fas fa-user-md"></i></div><div class="user-details"><span class="user-name">Dr. Admin</span><span class="user-role">Super Admin</span></div></div>
+    </div>
+  </nav>
+
+  <main class="main-content" id="mainContent">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button class="mobile-toggle" id="mobileToggle"><i class="fas fa-bars"></i></button>
+        <h2 class="page-title" id="pageTitle">Dashboard Overview</h2>
+      </div>
+      <div class="top-bar-right">
+        <button class="theme-toggle" id="themeToggle" title="Toggle Theme"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="notification-bell" id="notificationBell" onclick="toggleNotifPanel()">
+          <i class="fas fa-bell"></i><span class="badge" id="notifBadge">0</span>
+        </div>
+        <div class="live-indicator"><span class="pulse-dot"></span><span>Live</span></div>
+      </div>
+    </header>
+
+    <!-- NOTIFICATION PANEL -->
+    <div class="notif-panel" id="notifPanel" style="display:none">
+      <div class="notif-panel-header">
+        <h4><i class="fas fa-bell"></i> Notifications</h4>
+        <button class="btn btn-ghost btn-sm" onclick="clearNotifications()">Clear All</button>
+      </div>
+      <div class="notif-list" id="notifList">
+        <p class="notif-empty">No notifications yet</p>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card stat-primary"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><h3 id="statPatients">0</h3><p>Total Patients</p></div></div>
+        <div class="stat-card stat-success"><div class="stat-icon"><i class="fas fa-calendar-check"></i></div><div class="stat-info"><h3 id="statAppointments">0</h3><p>Today's Appointments</p></div></div>
+        <div class="stat-card stat-warning"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-info"><h3 id="statQueue">0</h3><p>In Queue</p></div></div>
+        <div class="stat-card stat-danger"><div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-info"><h3 id="statEmergency">0</h3><p>Emergency Cases</p></div></div>
+        <div class="stat-card stat-info"><div class="stat-icon"><i class="fas fa-stethoscope"></i></div><div class="stat-info"><h3 id="statDiagnoses">0</h3><p>AI Diagnoses</p></div></div>
+        <div class="stat-card stat-critical"><div class="stat-icon"><i class="fas fa-heartbeat"></i></div><div class="stat-info"><h3 id="statCritical">0</h3><p>Critical</p></div></div>
+        <div class="stat-card stat-teal"><div class="stat-icon"><i class="fas fa-user-md"></i></div><div class="stat-info"><h3 id="statDoctors">0</h3><p>Doctors</p></div></div>
+        <div class="stat-card stat-purple"><div class="stat-icon"><i class="fas fa-hourglass-half"></i></div><div class="stat-info"><h3 id="statAvgWait">0</h3><p>Avg Wait(min)</p></div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Department Dist.</h3><div class="chart-container"><canvas id="deptChart"></canvas></div></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-bar"></i> Severity Dist.</h3><div class="chart-container"><canvas id="severityChart"></canvas></div></div>
+      </div>
+      <div class="card" style="margin-top:1.5rem"><h3><i class="fas fa-user-clock"></i> Recent Patients</h3><div class="table-wrapper"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Blood Group</th></tr></thead><tbody id="recentPatientsTable"></tbody></table></div></div>
+    </section>
+
+    <!-- PATIENTS -->
+    <section class="view" id="view-patients">
+      <div class="view-header"><div class="view-actions"><input type="text" placeholder="Search patients..." id="patientSearch" class="search-input"><button class="btn btn-primary" onclick="switchView('registration')"><i class="fas fa-plus"></i> New Patient</button></div></div>
+      <div class="table-wrapper card"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Blood</th><th>History</th><th>Actions</th></tr></thead><tbody id="patientsTable"></tbody></table></div>
+    </section>
+
+    <!-- REGISTRATION -->
+    <section class="view" id="view-registration">
+      <div class="form-card card">
+        <form id="registrationForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name *</label><input type="text" name="name" required placeholder="Full name" id="reg-name"></div>
+            <div class="form-group"><label>Age *</label><input type="number" name="age" required placeholder="Age" id="reg-age"></div>
+            <div class="form-group"><label>Gender *</label><select name="gender" required id="reg-gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="form-group"><label>Phone *</label><input type="tel" name="phone" required placeholder="Phone" id="reg-phone"></div>
+            <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="Email" id="reg-email"></div>
+            <div class="form-group"><label>Blood Group</label><select name="blood_group" id="reg-blood"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+            <div class="form-group full-width"><label>Address</label><input type="text" name="address" placeholder="Address" id="reg-address"></div>
+            <div class="form-group"><label>Emergency Contact</label><input type="tel" name="emergency_contact" placeholder="Emergency contact" id="reg-emergency"></div>
+            <div class="form-group full-width"><label>Medical History</label><textarea name="medical_history" placeholder="Previous conditions..." id="reg-history"></textarea></div>
+            <div class="form-group full-width"><label>Allergies</label><input type="text" name="allergies" placeholder="Known allergies" id="reg-allergies"></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-check-circle"></i> Register Patient</button><button type="reset" class="btn btn-ghost">Reset</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- AI DIAGNOSIS -->
+    <section class="view" id="view-diagnosis">
+      <div class="diagnosis-layout">
+        <div class="card diagnosis-input-card">
+          <h3><i class="fas fa-brain"></i> Select Patient & Symptoms</h3>
+          <div class="form-group"><label>Patient</label><select id="diagnosisPatient" class="form-select"></select></div>
+          <div class="symptoms-grid" id="symptomsGrid"></div>
+          <button class="btn btn-primary btn-lg" id="runDiagnosis" style="width:100%;margin-top:1.5rem"><i class="fas fa-magic"></i> Run AI Analysis</button>
+        </div>
+        <div class="card diagnosis-result-card" id="diagnosisResult" style="display:none">
+          <h3><i class="fas fa-clipboard-check"></i> AI Analysis Result</h3>
+          <div id="diagnosisResultContent"></div>
+          <div id="treatmentProtocolSection" style="display:none;margin-top:1rem"></div>
+          <div class="diagnosis-actions" id="diagnosisActions" style="display:none;margin-top:1rem;gap:0.75rem;flex-wrap:wrap">
+            <button class="btn btn-success" id="genPrescriptionBtn" onclick="generatePrescription()"><i class="fas fa-prescription"></i> AI Prescription</button>
+            <button class="btn btn-primary" id="viewRiskBtn" onclick="viewPatientRisk()"><i class="fas fa-shield-alt"></i> Risk Score</button>
+          </div>
+        </div>
+      </div>
+      <!-- Prescription Modal -->
+      <div class="modal-overlay" id="prescriptionModal" style="display:none">
+        <div class="modal-content prescription-modal">
+          <div class="modal-header">
+            <h3><i class="fas fa-prescription"></i> AI-Generated Prescription</h3>
+            <button class="btn btn-ghost btn-sm" onclick="closePrescriptionModal()"><i class="fas fa-times"></i></button>
+          </div>
+          <div id="prescriptionContent"></div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" onclick="printPrescription()"><i class="fas fa-print"></i> Print</button>
+            <button class="btn btn-ghost" onclick="closePrescriptionModal()">Close</button>
+          </div>
+        </div>
+      </div>
+      <!-- Risk Score Modal -->
+      <div class="modal-overlay" id="riskModal" style="display:none">
+        <div class="modal-content risk-modal">
+          <div class="modal-header">
+            <h3><i class="fas fa-shield-alt"></i> AI Health Risk Assessment</h3>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('riskModal').style.display='none'"><i class="fas fa-times"></i></button>
+          </div>
+          <div id="riskContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPOINTMENTS -->
+    <section class="view" id="view-appointments">
+      <div class="view-header"><div class="view-actions"><button class="btn btn-primary" id="showNewApptForm"><i class="fas fa-plus"></i> New Appointment</button></div></div>
+      <div class="card" id="newApptForm" style="display:none;margin-bottom:1.5rem">
+        <h3>Schedule Appointment</h3>
+        <form id="appointmentForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Patient</label><select name="patient_id" required id="appt-patient"></select></div>
+            <div class="form-group"><label>Doctor</label><select name="doctor_name" required id="appt-doctor"></select></div>
+            <div class="form-group"><label>Department</label><select name="department" required id="appt-dept"><option value="">Select</option><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>General Medicine</option><option>Pediatrics</option><option>Dermatology</option><option>Pulmonology</option><option>Emergency</option></select></div>
+            <div class="form-group"><label>Date</label><input type="date" name="date" required id="appt-date"></div>
+            <div class="form-group"><label>Time</label><input type="time" name="time" required id="appt-time"></div>
+            <div class="form-group full-width"><label>Notes</label><textarea name="notes" placeholder="Notes..." id="appt-notes"></textarea></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">Schedule</button><button type="button" class="btn btn-ghost" onclick="document.getElementById('newApptForm').style.display='none'">Cancel</button></div>
+        </form>
+      </div>
+      <div class="table-wrapper card"><table class="data-table"><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Dept</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="appointmentsTable"></tbody></table></div>
+    </section>
+
+    <!-- QUEUE -->
+    <section class="view" id="view-queue">
+      <div class="queue-stats">
+        <div class="queue-stat critical"><span class="queue-count" id="qCritical">0</span><span>Critical</span></div>
+        <div class="queue-stat high"><span class="queue-count" id="qHigh">0</span><span>High</span></div>
+        <div class="queue-stat normal"><span class="queue-count" id="qNormal">0</span><span>Normal</span></div>
+        <div class="queue-stat low"><span class="queue-count" id="qLow">0</span><span>Low</span></div>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </section>
+
+    <!-- MONITORING -->
+    <section class="view" id="view-monitoring">
+      <div class="form-group" style="max-width:400px;margin-bottom:1.5rem"><label>Select Patient</label><select id="monitorPatient" class="form-select"></select></div>
+      <div class="vitals-grid" id="vitalsGrid">
+        <div class="vital-card vital-hr"><div class="vital-icon"><i class="fas fa-heartbeat"></i></div><div class="vital-value" id="vitalHR">--</div><div class="vital-label">Heart Rate (bpm)</div><div class="vital-range">Normal: 60-100</div></div>
+        <div class="vital-card vital-bp"><div class="vital-icon"><i class="fas fa-tachometer-alt"></i></div><div class="vital-value" id="vitalBP">--/--</div><div class="vital-label">Blood Pressure</div><div class="vital-range">Normal: 120/80</div></div>
+        <div class="vital-card vital-spo2"><div class="vital-icon"><i class="fas fa-lungs"></i></div><div class="vital-value" id="vitalSpO2">--%</div><div class="vital-label">SpO2</div><div class="vital-range">Normal: 95-100%</div></div>
+        <div class="vital-card vital-temp"><div class="vital-icon"><i class="fas fa-thermometer-half"></i></div><div class="vital-value" id="vitalTemp">--°F</div><div class="vital-label">Temperature</div><div class="vital-range">Normal: 97.8-99.1°F</div></div>
+        <div class="vital-card vital-rr"><div class="vital-icon"><i class="fas fa-wind"></i></div><div class="vital-value" id="vitalRR">--</div><div class="vital-label">Respiratory Rate</div><div class="vital-range">Normal: 12-20/min</div></div>
+      </div>
+      <div class="chart-card full-width" style="margin-top:1.5rem"><h3><i class="fas fa-chart-line"></i> Vitals Timeline</h3><div class="chart-container chart-wide"><canvas id="vitalsTimelineChart"></canvas></div></div>
+    </section>
+
+    <!-- EMERGENCY -->
+    <section class="view" id="view-emergency">
+      <div class="triage-legend">
+        <div class="triage-item triage-red"><span class="triage-dot"></span> Resuscitation</div>
+        <div class="triage-item triage-orange"><span class="triage-dot"></span> Emergent</div>
+        <div class="triage-item triage-yellow"><span class="triage-dot"></span> Urgent</div>
+        <div class="triage-item triage-green"><span class="triage-dot"></span> Semi-Urgent</div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem">
+        <h3><i class="fas fa-plus-circle"></i> Report Emergency</h3>
+        <form id="emergencyForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Patient</label><select name="patient_id" required id="emerg-patient"></select></div>
+            <div class="form-group full-width"><label>Description</label><textarea name="description" required placeholder="Describe emergency..." id="emerg-desc"></textarea></div>
+          </div>
+          <h4 style="margin:1rem 0 .5rem;color:var(--text-secondary)">Symptoms (optional)</h4>
+          <div class="symptoms-grid compact" id="emergSymptoms"></div>
+          <div class="form-actions"><button type="submit" class="btn btn-danger btn-lg"><i class="fas fa-exclamation-circle"></i> Report Emergency</button></div>
+        </form>
+      </div>
+      <div class="emergency-cases" id="emergencyCases"></div>
+    </section>
+
+    <!-- BED MANAGEMENT -->
+    <section class="view" id="view-beds">
+      <div class="bed-stats-grid" id="bedStatsGrid"></div>
+      <div class="bed-ward-sections" id="bedWardSections"></div>
+    </section>
+
+    <!-- DOCTORS -->
+    <section class="view" id="view-doctors">
+      <div class="view-header"><div class="view-actions"><button class="btn btn-primary" id="showAddDoctorForm"><i class="fas fa-plus"></i> Add Doctor</button></div></div>
+      <div class="card" id="addDoctorCard" style="display:none;margin-bottom:1.5rem">
+        <h3><i class="fas fa-user-md"></i> Add New Doctor</h3>
+        <form id="addDoctorForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name *</label><input type="text" name="name" required placeholder="Dr. Full Name" id="doc-name"></div>
+            <div class="form-group"><label>Specialty *</label><input type="text" name="specialty" required placeholder="e.g. Cardiologist" id="doc-specialty"></div>
+            <div class="form-group"><label>Department *</label><select name="department" required id="doc-department"><option value="">Select</option><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>General Medicine</option><option>Pediatrics</option><option>Dermatology</option><option>Pulmonology</option><option>Emergency</option><option>Gastroenterology</option><option>Urology</option><option>Ophthalmology</option></select></div>
+            <div class="form-group"><label>Phone</label><input type="tel" name="phone" placeholder="Phone number" id="doc-phone"></div>
+            <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="Email address" id="doc-email"></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-check-circle"></i> Add Doctor</button><button type="button" class="btn btn-ghost" onclick="document.getElementById('addDoctorCard').style.display='none'">Cancel</button></div>
+        </form>
+      </div>
+      <div class="doctors-grid" id="doctorsGrid"></div>
+      <!-- Edit Doctor Modal -->
+      <div class="modal-overlay" id="editDoctorModal" style="display:none">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3><i class="fas fa-user-edit"></i> Edit Doctor</h3>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('editDoctorModal').style.display='none'"><i class="fas fa-times"></i></button>
+          </div>
+          <form id="editDoctorForm">
+            <input type="hidden" id="edit-doc-id">
+            <div class="form-grid">
+              <div class="form-group"><label>Full Name *</label><input type="text" name="name" required id="edit-doc-name"></div>
+              <div class="form-group"><label>Specialty *</label><input type="text" name="specialty" required id="edit-doc-specialty"></div>
+              <div class="form-group"><label>Department *</label><select name="department" required id="edit-doc-department"><option value="">Select</option><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>General Medicine</option><option>Pediatrics</option><option>Dermatology</option><option>Pulmonology</option><option>Emergency</option><option>Gastroenterology</option><option>Urology</option><option>Ophthalmology</option></select></div>
+              <div class="form-group"><label>Phone</label><input type="tel" name="phone" id="edit-doc-phone"></div>
+              <div class="form-group"><label>Email</label><input type="email" name="email" id="edit-doc-email"></div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button><button type="button" class="btn btn-ghost" onclick="document.getElementById('editDoctorModal').style.display='none'">Cancel</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECORDS -->
+    <section class="view" id="view-records">
+      <div class="form-group" style="max-width:400px;margin-bottom:1.5rem"><label>Select Patient</label><select id="recordsPatient" class="form-select"></select></div>
+      <div id="patientRecordDetail" class="patient-detail-view"></div>
+    </section>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="emergency-overlay" id="emergencyOverlay" style="display:none">
+      <div class="emergency-alert-box"><i class="fas fa-exclamation-triangle"></i><h2>🚨 EMERGENCY ALERT</h2><p id="emergencyAlertText"></p><button class="btn btn-danger" onclick="document.getElementById('emergencyOverlay').style.display='none'">Acknowledge</button></div>
+    </div>
+  </main>
+
+  <!-- AI CHATBOT WIDGET -->
+  <div class="chat-fab" id="chatFab" onclick="toggleChatbot()">
+    <i class="fas fa-robot"></i>
+    <span class="chat-fab-label">AI Assistant</span>
+  </div>
+  <div class="chatbot-panel" id="chatbotPanel" style="display:none">
+    <div class="chatbot-header">
+      <div class="chatbot-title"><i class="fas fa-robot"></i> MediQ AI Assistant</div>
+      <button class="chatbot-close" onclick="toggleChatbot()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-msg assistant">
+        <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+        <div class="chat-bubble">Hello! I'm MediQ AI Assistant. I can help with symptom analysis, health advice, and medical information. How can I help you today?</div>
+      </div>
+    </div>
+    <div class="chatbot-input-area">
+      <input type="text" id="chatInput" placeholder="Type your health query..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send-btn" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
