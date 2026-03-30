@@ -133,15 +133,4 @@ Healthcare systems often rely on disconnected tools for patient intake, monitori
 
 MediQ was designed and developed during **Genisys 1.0 Hackathon** as a rapid innovation project focused on improving healthcare workflow automation and decision support.
 
-## Future Improvements
 
-- Secure authentication and role-based access
-- Cloud deployment and multi-hospital support
-- EHR integration
-- More advanced AI/ML diagnosis models
-- Analytics and reporting dashboards
-- SMS/email notifications for patients and staff
-
-## License
-
-This project is built for hackathon/demo purposes. Add a license if you plan to publish or distribute it publicly.
