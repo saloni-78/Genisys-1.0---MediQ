@@ -1,11 +1,10 @@
-// ─── MediQ Frontend Application ───────────────────────────────────
+
 const API = '';
 const socket = io();
 let charts = {};
 let selectedMonitorPatient = null;
 let lastDiagnosisData = null;
 
-// ─── NAVIGATION ───────────────────────────────────────────────────
 const viewTitles = {
   dashboard: 'Dashboard Overview', patients: 'Patient Management', registration: 'Smart Patient Registration',
   diagnosis: 'AI-Powered Diagnosis', appointments: 'Appointment Scheduling', queue: 'Smart Queue Management',
@@ -41,7 +40,7 @@ document.getElementById('mobileToggle')?.addEventListener('click', () => {
   document.getElementById('sidebar').classList.toggle('open');
 });
 
-// ─── THEME TOGGLE ─────────────────────────────────────────────────
+
 function initTheme() {
   const saved = localStorage.getItem('mediq-theme') || 'dark';
   document.documentElement.setAttribute('data-theme', saved);
